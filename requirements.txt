@@ -4,3 +4,4 @@ google-auth
 google-auth-oauthlib
 pyinstaller
 pytest
+Pillow

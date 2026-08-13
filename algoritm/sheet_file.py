@@ -1,4 +1,5 @@
 from .file_access import row_to_dict
+from .logger import log
 
 
 def find_value_in_sheet(sheets_service, file_id, range_name, target_value):
@@ -20,11 +21,11 @@ def find_value_in_sheet(sheets_service, file_id, range_name, target_value):
 
     if found_row_data:
         row_dict = row_to_dict(found_row_data)
-        print("Найдено совпадение для:", search_term)
-        print("Значение в столбцах P, Q, J, K:", row_dict.get('P'), row_dict.get('Q'), row_dict.get('J'),
+        log("Найдено совпадение для:", search_term)
+        log("Значение в столбцах P, Q, J, K:", row_dict.get('P'), row_dict.get('Q'), row_dict.get('J'),
               row_dict.get('K'))
     else:
-        print("Ничего не найдено для", search_term)
+        log("Ничего не найдено для", search_term)
         return None
 
     return row_dict

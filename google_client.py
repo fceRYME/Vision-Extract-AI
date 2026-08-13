@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
+from io import BytesIO
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
@@ -11,6 +13,7 @@ from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
+from googleapiclient.http import MediaIoBaseDownload
 
 
 APP_NAME = "DesignProcessor"
@@ -46,6 +49,13 @@ SCOPES = [
 SPREADSHEET_MIME = "application/vnd.google-apps.spreadsheet"
 FOLDER_MIME = "application/vnd.google-apps.folder"
 TEXT_FILE_MIMES = {"text/plain"}
+IMAGE_MIMES = {
+    "image/jpeg",
+    "image/png",
+    "image/bmp",
+    "image/tiff",
+    "image/webp",
+}
 
 
 @dataclass(frozen=True)
@@ -128,6 +138,39 @@ def list_design_text_files(drive_service: Any, folder_id: str) -> list[DriveItem
         fields="nextPageToken, files(id, name, mimeType)",
     )
     return [item for item in items if is_text_design_file(item)]
+
+
+def list_drive_images(drive_service: Any, folder_id: str | None = None) -> list[DriveItem]:
+    parent_clause = f" and '{folder_id}' in parents" if folder_id else ""
+    mime_clause = " or ".join(f"mimeType='{mime}'" for mime in sorted(IMAGE_MIMES))
+    return list_drive_items(
+        drive_service,
+        query=f"({mime_clause}) and trashed=false{parent_clause}",
+        fields="nextPageToken, files(id, name, mimeType)",
+    )
+
+
+def download_drive_file(drive_service: Any, file_id: str) -> bytes:
+    request = drive_service.files().get_media(fileId=file_id)
+    target = BytesIO()
+    downloader = MediaIoBaseDownload(target, request)
+    done = False
+    while not done:
+        _, done = downloader.next_chunk()
+    return target.getvalue()
+
+
+def extract_drive_file_id(value: str) -> str | None:
+    patterns = (
+        r"/file/d/([a-zA-Z0-9_-]+)",
+        r"[?&]id=([a-zA-Z0-9_-]+)",
+        r"/open/([a-zA-Z0-9_-]+)",
+    )
+    for pattern in patterns:
+        match = re.search(pattern, value)
+        if match:
+            return match.group(1)
+    return None
 
 
 def list_drive_items(

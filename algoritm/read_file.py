@@ -12,7 +12,8 @@ def parse_file(file_content):
 
 def process_colors(colors_raw):
     string_colors = {}
-    for pos in colors_raw.split():
+    normalized = colors_raw.replace(',', ' ').replace(';', ' ')
+    for pos in normalized.split():
         string_colors[pos] = pos
     for sym in 'CMYK':
         if string_colors.get(sym) is None:

@@ -6,6 +6,11 @@ venv/
 .idea/
 .vscode/
 
+build/
+dist/
+build_output.txt
+*.exe
+
 credentials.json
 token.json
 token.pickle

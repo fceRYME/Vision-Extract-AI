@@ -2,23 +2,32 @@ from __future__ import annotations
 
 from typing import Any
 
-from algoritm.run_scripts import content_second_tab_by_ids
+from algoritm.run_scripts import content_second_tab_from_fields
 from google_client import GoogleServices, build_google_services
 
 
 def run_full_processing(
-    file_id: str,
+    design_number: str,
+    barcode: str,
+    color_names: str,
     journal_id: str,
     base_id: str,
+    journal_sheet: str,
+    base_sheet: str,
+    source_link: str = "",
     services: GoogleServices | None = None,
 ) -> str:
     services = services or build_google_services()
-    result = content_second_tab_by_ids(
+    result = content_second_tab_from_fields(
         services.sheets,
-        services.drive,
-        file_id,
+        design_number,
+        barcode,
+        color_names,
         journal_id,
         base_id,
+        journal_sheet,
+        base_sheet,
+        source_link,
     )
     updated_range = _extract_updated_range(result)
     if updated_range:
